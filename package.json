@@ -1,0 +1,45 @@
+{
+  "name": "public-only-fetch",
+  "version": "0.1.0",
+  "description": "A fetch for URLs a visitor typed: public http(s) hosts only, every redirect checked again, body capped. For Workers and Node.",
+  "keywords": [
+    "ssrf",
+    "fetch",
+    "cloudflare-workers",
+    "security",
+    "redirects",
+    "dns-over-https"
+  ],
+  "license": "MIT",
+  "author": "Simon Azoulay (https://azcode.tech)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/monsiaz/public-only-fetch.git"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    }
+  },
+  "files": [
+    "lib"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"tests/*.test.ts\""
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.0.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.8.0"
+  }
+}

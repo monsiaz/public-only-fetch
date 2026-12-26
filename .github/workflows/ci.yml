@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  built-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: The compiled package refuses a redirect to a metadata address
+        run: |
+          node --input-type=module -e "
+            import { safeFetch } from './lib/index.js';
+            const outcome = await safeFetch(
+              'https://short.example.net/x',
+              { userAgent: 'ExampleCheck/1.0', accept: 'text/html', maxBytes: 1000 },
+              {
+                fetch: async () => new Response(null, { status: 302, headers: { location: 'http://169.254.169.254/latest/meta-data/' } }),
+                resolve: async () => ({ ok: true, addresses: ['93.184.216.34'] }),
+                guard: { ownHosts: [], optedOut: [] },
+                now: Date.now,
+                deadline: Date.now() + 5000,
+              },
+            );
+            console.log(outcome.failure, outcome.refusal, outcome.at);
+          " > outcome.txt
+          cat outcome.txt
+          grep -qx 'blocked_target ip_literal http://169.254.169.254/latest/meta-data/' outcome.txt
